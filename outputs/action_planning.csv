@@ -1,0 +1,4 @@
+Department,JobSatisfaction,PsychSafety,TeamRelations,WorkLifeBalance,Engagement,JobSatisfaction_Gap,PsychSafety_Gap,TeamRelations_Gap,WorkLifeBalance_Gap,Engagement_Gap,TotalNegativeGap,ActionPriority
+Sales,2.71,2.64,2.67,2.76,2.74,-0.29,-0.36,-0.33,-0.24,-0.26,-1.48,1
+Human Resources,2.58,2.64,2.91,2.84,2.56,-0.42,-0.36,-0.09,-0.16,-0.44,-1.47,2
+Research & Development,2.7,2.72,2.66,2.72,2.75,-0.3,-0.28,-0.34,-0.28,-0.25,-1.4500000000000002,3

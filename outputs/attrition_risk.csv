@@ -1,0 +1,7 @@
+SurveyYear,Department,AttritionRate,AvgPsychSafety,AvgJobSatisfaction,HeadCount,RiskFlag
+2024,Human Resources,19.0,2.68,2.6,63,OK
+2024,Research & Development,13.8,2.74,2.73,961,OK
+2024,Sales,20.6,2.68,2.75,446,OK
+2025,Human Resources,21.9,2.64,2.58,64,OK
+2025,Research & Development,14.1,2.72,2.7,1058,OK
+2025,Sales,19.7,2.64,2.71,498,OK

@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GGH Workforce Experience Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --ink:     #1a1a2e;
+    --paper:   #f5f2eb;
+    --warm:    #e8e0d0;
+    --teal:    #2a7f7f;
+    --teal2:   #3da89c;
+    --amber:   #d4813a;
+    --amber2:  #f0a455;
+    --rose:    #c45c5c;
+    --sage:    #5a8a72;
+    --muted:   #7a7a8a;
+    --card:    #ffffff;
+    --border:  #ddd8cc;
+    --target:  3.0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /*  HEADER  */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 28px 48px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    line-height: 1.1;
+    letter-spacing: -.5px;
+  }
+  header h1 span { color: var(--amber2); }
+  header p {
+    font-size: .8rem;
+    color: rgba(245,242,235,.55);
+    margin-top: 6px;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+  }
+  .header-meta {
+    text-align: right;
+    font-size: .75rem;
+    color: rgba(245,242,235,.5);
+    line-height: 1.8;
+  }
+  .header-meta strong { color: var(--amber2); font-size: .9rem; }
+
+  /*  NAV TABS  */
+  nav {
+    background: var(--ink);
+    border-top: 1px solid rgba(255,255,255,.08);
+    display: flex;
+    padding: 0 48px;
+    gap: 4px;
+  }
+  nav button {
+    background: none;
+    border: none;
+    color: rgba(245,242,235,.45);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .8rem;
+    font-weight: 500;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    padding: 14px 20px 12px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all .2s;
+  }
+  nav button:hover { color: var(--paper); }
+  nav button.active {
+    color: var(--amber2);
+    border-bottom-color: var(--amber2);
+  }
+
+  /*  MAIN LAYOUT ─ */
+  main { padding: 36px 48px; max-width: 1400px; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /*  KPI STRIP ─ */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--teal);
+  }
+  .kpi.warn::before { background: var(--amber); }
+  .kpi.alert::before { background: var(--rose); }
+  .kpi-label {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .kpi-change {
+    font-size: .75rem;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .kpi-change.down { color: var(--rose); }
+  .kpi-change.up   { color: var(--sage); }
+  .kpi-change.flat { color: var(--muted); }
+
+  /*  CARDS  */
+  .card-grid {
+    display: grid;
+    gap: 20px;
+  }
+  .card-grid.cols2 { grid-template-columns: 1fr 1fr; }
+  .card-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card-grid.cols13 { grid-template-columns: 1fr 2fr; }
+  .card-grid.cols31 { grid-template-columns: 2fr 1fr; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+  }
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+    color: var(--ink);
+  }
+  .card-sub {
+    font-size: .73rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    margin-bottom: 20px;
+  }
+
+  /*  YEAR TOGGLE */
+  .year-toggle {
+    display: inline-flex;
+    background: var(--warm);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+    margin-bottom: 24px;
+  }
+  .year-toggle button {
+    padding: 7px 22px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all .15s;
+  }
+  .year-toggle button.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /*  METRIC SELECTOR  */
+  .metric-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .metric-pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .75rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all .15s;
+  }
+  .metric-pill.active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: white;
+  }
+
+  /*  SCORE BAR TABLE ─ */
+  .score-table { width: 100%; }
+  .score-row {
+    display: grid;
+    grid-template-columns: 180px 1fr 56px;
+    align-items: center;
+    gap: 14px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .score-row:last-child { border-bottom: none; }
+  .score-row-label { font-size: .82rem; font-weight: 500; }
+  .score-bar-track {
+    background: var(--warm);
+    border-radius: 4px;
+    height: 10px;
+    position: relative;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width .6s ease;
+  }
+  .score-bar-target {
+    position: absolute;
+    top: -3px;
+    width: 2px;
+    height: 16px;
+    background: var(--ink);
+    opacity: .3;
+  }
+  .score-val { font-size: .82rem; font-weight: 600; text-align: right; }
+
+  /*  HEATMAP TABLE  */
+  .heatmap-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+  .heatmap-table th {
+    text-align: left;
+    font-size: .68rem;
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 12px 12px 0;
+  }
+  .heatmap-table td {
+    padding: 10px 12px 10px 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .hm-cell {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-weight: 600;
+    font-size: .8rem;
+    min-width: 44px;
+    text-align: center;
+  }
+
+  /*  ACTION PLANNER  */
+  .action-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+  }
+  .action-item.p1 { border-left: 4px solid var(--rose); }
+  .action-item.p2 { border-left: 4px solid var(--amber); }
+  .action-item.p3 { border-left: 4px solid var(--sage); }
+  .action-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .action-dept { font-weight: 600; font-size: .92rem; }
+  .action-priority {
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--warm);
+    color: var(--muted);
+  }
+  .gap-bars { display: grid; gap: 8px; }
+  .gap-row { display: grid; grid-template-columns: 140px 1fr 60px; align-items: center; gap: 10px; font-size: .78rem; }
+  .gap-track { background: var(--warm); border-radius: 3px; height: 8px; position: relative; }
+  .gap-fill-neg { position: absolute; right: 50%; top: 0; height: 100%; border-radius: 3px 0 0 3px; background: var(--rose); }
+  .gap-fill-pos { position: absolute; left: 50%; top: 0; height: 100%; border-radius: 0 3px 3px 0; background: var(--sage); }
+  .gap-midline { position: absolute; left: 50%; top: -2px; width: 2px; height: 12px; background: var(--border); }
+  .gap-val { text-align: right; font-weight: 600; font-size: .78rem; }
+  .gap-val.neg { color: var(--rose); }
+  .gap-val.pos { color: var(--sage); }
+
+  /*  METHODOLOGY BOX ─ */
+  .method-box {
+    background: #fff9f0;
+    border: 1px solid #f0d8b0;
+    border-left: 4px solid var(--amber);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    font-size: .82rem;
+    line-height: 1.7;
+    color: #5a4a30;
+  }
+  .method-box strong { color: var(--ink); }
+
+  /*  LEADERSHIP TIER TABLE  */
+  .tier-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  .tier-table th {
+    text-align: left;
+    padding: 0 16px 12px 0;
+    font-size: .68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--muted);
+    border-bottom: 2px solid var(--border);
+  }
+  .tier-table td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .tier-table tr:last-child td { border-bottom: none; }
+  .tier-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: .7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+  }
+  .tier-badge.leadership { background: #e8f4f0; color: var(--teal); }
+  .tier-badge.staff      { background: #f0f0f8; color: #5555aa; }
+  .tier-badge.all        { background: var(--warm); color: var(--muted); }
+
+  .delta-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: .75rem;
+    font-weight: 600;
+  }
+  .delta-pill.neg { background: #fdeaea; color: var(--rose); }
+  .delta-pill.pos { background: #eaf5ed; color: var(--sage); }
+  .delta-pill.flat { background: var(--warm); color: var(--muted); }
+
+  /*  MINI BAR  */
+  .mini-bar { display: flex; align-items: center; gap: 8px; }
+  .mini-track { flex: 1; background: var(--warm); border-radius: 3px; height: 8px; }
+  .mini-fill { height: 100%; border-radius: 3px; }
+
+  /*  FOOTER NOTE  */
+  .footnote {
+    margin-top: 32px;
+    font-size: .72rem;
+    color: var(--muted);
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+
+  canvas { max-height: 300px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Workforce Experience<br><span>Survey Dashboard</span></h1>
+    <p>IBM HR Analytics · Proof-of-Concept · GGH Readiness Project</p>
+  </div>
+  <div class="header-meta">
+    <strong>2024 → 2025</strong><br>
+    1,470 → 1,543 employees<br>
+    3 departments · 10 job roles<br>
+    Psychological Safety · Engagement · Satisfaction
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('overview')">Overview</button>
+  <button onclick="showTab('departments')">By Department</button>
+  <button onclick="showTab('demographics')">Demographics</button>
+  <button onclick="showTab('leadership')">Leadership View</button>
+  <button onclick="showTab('action')">Action Planning</button>
+</nav>
+
+<main>
+
+<!-- ══════════════════════════════════════════════════════
+     TAB 1 · OVERVIEW
+═══════════════════════════════════════════════════════ -->
+<div id="tab-overview" class="tab-panel active">
+
+  <div class="kpi-strip" id="kpi-strip"></div>
+
+  <div class="card-grid cols2">
+    <div class="card">
+      <div class="card-title">Satisfaction Scores — Year over Year</div>
+      <div class="card-sub">All metrics scored 1–4 · Target line at 3.0</div>
+      <canvas id="chart-yoy-bar"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Score Distribution by Metric</div>
+      <div class="card-sub">2025 values · radar view</div>
+      <canvas id="chart-radar"></canvas>
+    </div>
+  </div>
+
+  <div class="card-grid cols2" style="margin-top:20px">
+    <div class="card">
+      <div class="card-title">Attrition Rate by Department</div>
+      <div class="card-sub">% of employees who left · both years</div>
+      <canvas id="chart-attrition"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">All Metrics — Scores at a Glance</div>
+      <div class="card-sub">2025 latest · target = 3.0</div>
+      <div class="score-table" id="score-bars-overview"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     TAB 2 · BY DEPARTMENT
+═══════════════════════════════════════════════════════ -->
+<div id="tab-departments" class="tab-panel">
+
+  <div class="year-toggle" id="dept-year-toggle">
+    <button class="active" onclick="setDeptYear(2024,this)">2024</button>
+    <button onclick="setDeptYear(2025,this)">2025</button>
+    <button onclick="setDeptYear('both',this)">Both Years</button>
+  </div>
+
+  <div class="metric-pills" id="dept-metric-pills"></div>
+
+  <div class="card-grid cols2">
+    <div class="card">
+      <div class="card-title">Department Scores</div>
+      <div class="card-sub" id="dept-chart-sub">Avg score by department</div>
+      <canvas id="chart-dept-bar"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Department Heatmap</div>
+      <div class="card-sub">All metrics · colour-coded vs target 3.0</div>
+      <div id="dept-heatmap"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="card-title">Year-over-Year Change by Department</div>
+    <div class="card-sub">Δ score 2024 → 2025 · negative = decline</div>
+    <canvas id="chart-dept-delta" style="max-height:220px"></canvas>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     TAB 3 · DEMOGRAPHICS
+═══════════════════════════════════════════════════════ -->
+<div id="tab-demographics" class="tab-panel">
+
+  <div class="method-box">
+    <strong>Protected Grounds Analysis:</strong> The following breakdowns represent the demographic
+    analysis GGH requires for EDI reporting. Scores are averaged by demographic category per survey
+    year. Differences across groups should be reviewed with a qualified EDI specialist before drawing
+    conclusions, as group sizes vary significantly.
+  </div>
+
+  <div class="card-grid cols2">
+    <div class="card">
+      <div class="card-title">By Gender</div>
+      <div class="card-sub">Psychological Safety & Job Satisfaction · 2024 vs 2025</div>
+      <canvas id="chart-gender"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">By Age Band</div>
+      <div class="card-sub">Psychological Safety score by age group</div>
+      <canvas id="chart-age"></canvas>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="card-title">By Education Field</div>
+    <div class="card-sub">All satisfaction metrics · 2025 latest year</div>
+    <canvas id="chart-edu" style="max-height:260px"></canvas>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     TAB 4 · LEADERSHIP VIEW
+═══════════════════════════════════════════════════════ -->
+<div id="tab-leadership" class="tab-panel">
+
+  <div class="method-box">
+    <strong>⚠ Role-Split Methodology Note:</strong>
+    In <strong>2024</strong>, the "Manager" role was a single category.
+    In <strong>2025</strong>, this role was split into <strong>Manager</strong> (junior tier)
+    and <strong>Senior Manager</strong> (senior tier).
+    For year-over-year comparison, both 2025 tiers are combined under
+    <em>"Manager (Combined)"</em> in the harmonised view below.
+    The split view shows each tier individually and should <strong>not</strong>
+    be compared directly to the 2024 "Manager" figure.
+    This mirrors GGH's Director/Manager structural change for 2026.
+  </div>
+
+  <div class="card-grid cols2">
+    <div class="card">
+      <div class="card-title">Leadership vs All Staff</div>
+      <div class="card-sub">Avg scores · 2024 and 2025</div>
+      <table class="tier-table" id="leadership-table"></table>
+    </div>
+    <div class="card">
+      <div class="card-title">Leadership Group Comparison</div>
+      <div class="card-sub">PsychSafety & JobSatisfaction · by group & year</div>
+      <canvas id="chart-leadership"></canvas>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="card-title">Role-Split: Manager Tier Analysis</div>
+    <div class="card-sub">Harmonised (YoY comparable) vs Split (2025 actual) · PsychSafety score</div>
+    <canvas id="chart-role-split" style="max-height:240px"></canvas>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     TAB 5 · ACTION PLANNING
+═══════════════════════════════════════════════════════ -->
+<div id="tab-action" class="tab-panel">
+
+  <div class="method-box">
+    <strong>Action Planning Framework:</strong>
+    Each department is scored against a target of <strong>3.0 / 4.0</strong> on all
+    five metrics. The gap (score minus target) shows where each department falls short.
+    Departments with the largest total negative gap have the highest action priority.
+    This table is designed to support leadership decision-making, not to rank or penalise departments.
+  </div>
+
+  <div id="action-items"></div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="card-title">Gap Summary Chart</div>
+    <div class="card-sub">Distance from target (3.0) per metric per department · 2025</div>
+    <canvas id="chart-action-gap" style="max-height:280px"></canvas>
+  </div>
+
+  <div class="footnote">
+    <strong>Data note:</strong> This dashboard was produced using the IBM HR Analytics Employee Attrition dataset
+    (Year 1 / 2024) and a simulated Year 2 / 2025 dataset that introduces a Manager → Manager + Senior Manager
+    role split, mirroring GGH's planned 2026 structural change.
+    All scores are on a 1–4 scale. Target = 3.0 (75%).
+    Attrition data represents employees who left before the survey closed.
+    Analysis produced with Python (pandas) · Visualisation: Chart.js.
+  </div>
+
+</div>
+
+</main>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// ALL REAL DATA — computed by step3_analysis.py from IBM HR dataset
+// ═══════════════════════════════════════════════════════════════════
+const DATA = {"summary": [{"SurveyYear": 2024, "JobSatisfaction": 2.73, "PsychSafety": 2.72, "TeamRelations": 2.71, "WorkLifeBalance": 2.76, "Engagement": 2.73, "HeadCount": 1470, "AttritionRate_pct": 16.1}, {"SurveyYear": 2025, "JobSatisfaction": 2.68, "PsychSafety": 2.69, "TeamRelations": 2.67, "WorkLifeBalance": 2.73, "Engagement": 2.74, "HeadCount": 1543, "AttritionRate_pct": 15.4}], "dept": [{"SurveyYear": 2024, "Department": "Human Resources", "JobSatisfaction": 2.6, "PsychSafety": 2.68, "TeamRelations": 2.89, "WorkLifeBalance": 2.92, "Engagement": 2.75, "HeadCount": 63}, {"SurveyYear": 2024, "Department": "Research & Development", "JobSatisfaction": 2.73, "PsychSafety": 2.74, "TeamRelations": 2.71, "WorkLifeBalance": 2.73, "Engagement": 2.74, "HeadCount": 961}, {"SurveyYear": 2024, "Department": "Sales", "JobSatisfaction": 2.75, "PsychSafety": 2.68, "TeamRelations": 2.7, "WorkLifeBalance": 2.82, "Engagement": 2.7, "HeadCount": 446}, {"SurveyYear": 2025, "Department": "Human Resources", "JobSatisfaction": 2.47, "PsychSafety": 2.58, "TeamRelations": 2.85, "WorkLifeBalance": 2.72, "Engagement": 2.63, "HeadCount": 60}, {"SurveyYear": 2025, "Department": "Research & Development", "JobSatisfaction": 2.68, "PsychSafety": 2.71, "TeamRelations": 2.66, "WorkLifeBalance": 2.7, "Engagement": 2.74, "HeadCount": 1001}, {"SurveyYear": 2025, "Department": "Sales", "JobSatisfaction": 2.71, "PsychSafety": 2.67, "TeamRelations": 2.66, "WorkLifeBalance": 2.78, "Engagement": 2.75, "HeadCount": 482}], "gender": [{"SurveyYear": 2024, "Gender": "Female", "JobSatisfaction": 2.68, "PsychSafety": 2.72, "TeamRelations": 2.68, "WorkLifeBalance": 2.76, "Engagement": 2.71}, {"SurveyYear": 2024, "Gender": "Male", "JobSatisfaction": 2.76, "PsychSafety": 2.72, "TeamRelations": 2.73, "WorkLifeBalance": 2.76, "Engagement": 2.74}, {"SurveyYear": 2025, "Gender": "Female", "JobSatisfaction": 2.63, "PsychSafety": 2.73, "TeamRelations": 2.66, "WorkLifeBalance": 2.71, "Engagement": 2.74}, {"SurveyYear": 2025, "Gender": "Male", "JobSatisfaction": 2.72, "PsychSafety": 2.67, "TeamRelations": 2.68, "WorkLifeBalance": 2.74, "Engagement": 2.74}], "age": [{"SurveyYear": 2024, "AgeBand": "18-25", "JobSatisfaction": 2.73, "PsychSafety": 2.68, "TeamRelations": 2.7, "WorkLifeBalance": 2.85, "Engagement": 2.8}, {"SurveyYear": 2024, "AgeBand": "26-35", "JobSatisfaction": 2.74, "PsychSafety": 2.75, "TeamRelations": 2.7, "WorkLifeBalance": 2.74, "Engagement": 2.68}, {"SurveyYear": 2024, "AgeBand": "36-45", "JobSatisfaction": 2.73, "PsychSafety": 2.66, "TeamRelations": 2.66, "WorkLifeBalance": 2.81, "Engagement": 2.75}, {"SurveyYear": 2024, "AgeBand": "46-60", "JobSatisfaction": 2.7, "PsychSafety": 2.78, "TeamRelations": 2.83, "WorkLifeBalance": 2.68, "Engagement": 2.77}, {"SurveyYear": 2025, "AgeBand": "18-25", "JobSatisfaction": 2.62, "PsychSafety": 2.76, "TeamRelations": 2.66, "WorkLifeBalance": 2.84, "Engagement": 2.75}, {"SurveyYear": 2025, "AgeBand": "26-35", "JobSatisfaction": 2.74, "PsychSafety": 2.67, "TeamRelations": 2.68, "WorkLifeBalance": 2.71, "Engagement": 2.74}, {"SurveyYear": 2025, "AgeBand": "36-45", "JobSatisfaction": 2.65, "PsychSafety": 2.65, "TeamRelations": 2.63, "WorkLifeBalance": 2.79, "Engagement": 2.71}, {"SurveyYear": 2025, "AgeBand": "46-60", "JobSatisfaction": 2.64, "PsychSafety": 2.79, "TeamRelations": 2.76, "WorkLifeBalance": 2.58, "Engagement": 2.8}], "edu": [{"SurveyYear": 2024, "EducationField": "Human Resources", "JobSatisfaction": 2.56, "PsychSafety": 2.67, "TeamRelations": 3.04, "WorkLifeBalance": 2.74, "Engagement": 2.74}, {"SurveyYear": 2024, "EducationField": "Life Sciences", "JobSatisfaction": 2.8, "PsychSafety": 2.69, "TeamRelations": 2.69, "WorkLifeBalance": 2.73, "Engagement": 2.73}, {"SurveyYear": 2024, "EducationField": "Marketing", "JobSatisfaction": 2.65, "PsychSafety": 2.72, "TeamRelations": 2.69, "WorkLifeBalance": 2.8, "Engagement": 2.69}, {"SurveyYear": 2024, "EducationField": "Medical", "JobSatisfaction": 2.69, "PsychSafety": 2.69, "TeamRelations": 2.76, "WorkLifeBalance": 2.76, "Engagement": 2.75}, {"SurveyYear": 2024, "EducationField": "Other", "JobSatisfaction": 2.74, "PsychSafety": 3.01, "TeamRelations": 2.62, "WorkLifeBalance": 2.85, "Engagement": 2.7}, {"SurveyYear": 2024, "EducationField": "Technical Degree", "JobSatisfaction": 2.66, "PsychSafety": 2.82, "TeamRelations": 2.67, "WorkLifeBalance": 2.81, "Engagement": 2.72}, {"SurveyYear": 2025, "EducationField": "Human Resources", "JobSatisfaction": 2.52, "PsychSafety": 2.67, "TeamRelations": 2.96, "WorkLifeBalance": 2.63, "Engagement": 2.85}, {"SurveyYear": 2025, "EducationField": "Life Sciences", "JobSatisfaction": 2.7, "PsychSafety": 2.67, "TeamRelations": 2.68, "WorkLifeBalance": 2.7, "Engagement": 2.73}, {"SurveyYear": 2025, "EducationField": "Marketing", "JobSatisfaction": 2.6, "PsychSafety": 2.81, "TeamRelations": 2.7, "WorkLifeBalance": 2.68, "Engagement": 2.67}, {"SurveyYear": 2025, "EducationField": "Medical", "JobSatisfaction": 2.7, "PsychSafety": 2.63, "TeamRelations": 2.68, "WorkLifeBalance": 2.74, "Engagement": 2.72}, {"SurveyYear": 2025, "EducationField": "Other", "JobSatisfaction": 2.77, "PsychSafety": 2.87, "TeamRelations": 2.53, "WorkLifeBalance": 2.83, "Engagement": 2.77}, {"SurveyYear": 2025, "EducationField": "Technical Degree", "JobSatisfaction": 2.63, "PsychSafety": 2.72, "TeamRelations": 2.58, "WorkLifeBalance": 2.84, "Engagement": 2.88}], "leadership": [{"SurveyYear": 2024, "Group": "All Staff", "N": 1470, "JobSatisfaction": 2.73, "PsychSafety": 2.72, "TeamRelations": 2.71, "WorkLifeBalance": 2.76, "Engagement": 2.73}, {"SurveyYear": 2024, "Group": "Leadership", "N": 327, "JobSatisfaction": 2.69, "PsychSafety": 2.77, "TeamRelations": 2.74, "WorkLifeBalance": 2.79, "Engagement": 2.73}, {"SurveyYear": 2024, "Group": "Non-Leadership", "N": 1143, "JobSatisfaction": 2.74, "PsychSafety": 2.71, "TeamRelations": 2.7, "WorkLifeBalance": 2.75, "Engagement": 2.73}, {"SurveyYear": 2025, "Group": "All Staff", "N": 1543, "JobSatisfaction": 2.68, "PsychSafety": 2.69, "TeamRelations": 2.67, "WorkLifeBalance": 2.73, "Engagement": 2.74}, {"SurveyYear": 2025, "Group": "Leadership", "N": 356, "JobSatisfaction": 2.63, "PsychSafety": 2.74, "TeamRelations": 2.71, "WorkLifeBalance": 2.72, "Engagement": 2.73}, {"SurveyYear": 2025, "Group": "Non-Leadership", "N": 1187, "JobSatisfaction": 2.7, "PsychSafety": 2.68, "TeamRelations": 2.66, "WorkLifeBalance": 2.73, "Engagement": 2.74}], "yoy": [{"SurveyYear": 2024, "HarmonisedRole": "Healthcare Representative", "JobSatisfaction": 2.79, "PsychSafety": 2.77, "TeamRelations": 2.69, "WorkLifeBalance": 2.7, "Engagement": 2.73, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2024, "HarmonisedRole": "Human Resources", "JobSatisfaction": 2.56, "PsychSafety": 2.6, "TeamRelations": 2.96, "WorkLifeBalance": 2.92, "Engagement": 2.71, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2024, "HarmonisedRole": "Laboratory Technician", "JobSatisfaction": 2.69, "PsychSafety": 2.72, "TeamRelations": 2.69, "WorkLifeBalance": 2.72, "Engagement": 2.69, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2024, "HarmonisedRole": "Manager (Combined)", "JobSatisfaction": 2.71, "PsychSafety": 2.76, "TeamRelations": 2.81, "WorkLifeBalance": 2.77, "Engagement": 2.77, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2024, "HarmonisedRole": "Manufacturing Director", "JobSatisfaction": 2.68, "PsychSafety": 2.92, "TeamRelations": 2.72, "WorkLifeBalance": 2.77, "Engagement": 2.68, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2024, "HarmonisedRole": "Research Director", "JobSatisfaction": 2.7, "PsychSafety": 2.5, "TeamRelations": 2.69, "WorkLifeBalance": 2.86, "Engagement": 2.78, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2024, "HarmonisedRole": "Research Scientist", "JobSatisfaction": 2.77, "PsychSafety": 2.73, "TeamRelations": 2.71, "WorkLifeBalance": 2.68, "Engagement": 2.8, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2024, "HarmonisedRole": "Sales Executive", "JobSatisfaction": 2.75, "PsychSafety": 2.67, "TeamRelations": 2.7, "WorkLifeBalance": 2.8, "Engagement": 2.71, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2024, "HarmonisedRole": "Sales Representative", "JobSatisfaction": 2.73, "PsychSafety": 2.73, "TeamRelations": 2.6, "WorkLifeBalance": 2.89, "Engagement": 2.65, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2025, "HarmonisedRole": "Healthcare Representative", "JobSatisfaction": 2.8, "PsychSafety": 2.69, "TeamRelations": 2.61, "WorkLifeBalance": 2.72, "Engagement": 2.72, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2025, "HarmonisedRole": "Human Resources", "JobSatisfaction": 2.42, "PsychSafety": 2.46, "TeamRelations": 2.98, "WorkLifeBalance": 2.76, "Engagement": 2.68, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2025, "HarmonisedRole": "Laboratory Technician", "JobSatisfaction": 2.68, "PsychSafety": 2.67, "TeamRelations": 2.64, "WorkLifeBalance": 2.72, "Engagement": 2.66, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2025, "HarmonisedRole": "Manager (Combined)", "JobSatisfaction": 2.6, "PsychSafety": 2.73, "TeamRelations": 2.78, "WorkLifeBalance": 2.64, "Engagement": 2.81, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2025, "HarmonisedRole": "Manufacturing Director", "JobSatisfaction": 2.66, "PsychSafety": 2.86, "TeamRelations": 2.7, "WorkLifeBalance": 2.77, "Engagement": 2.62, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2025, "HarmonisedRole": "Research Director", "JobSatisfaction": 2.6, "PsychSafety": 2.51, "TeamRelations": 2.64, "WorkLifeBalance": 2.77, "Engagement": 2.86, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2025, "HarmonisedRole": "Research Scientist", "JobSatisfaction": 2.69, "PsychSafety": 2.71, "TeamRelations": 2.67, "WorkLifeBalance": 2.64, "Engagement": 2.81, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2025, "HarmonisedRole": "Sales Executive", "JobSatisfaction": 2.74, "PsychSafety": 2.68, "TeamRelations": 2.68, "WorkLifeBalance": 2.77, "Engagement": 2.77, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2025, "HarmonisedRole": "Sales Representative", "JobSatisfaction": 2.64, "PsychSafety": 2.66, "TeamRelations": 2.47, "WorkLifeBalance": 2.86, "Engagement": 2.7, "ComparisonNote": "Harmonised \u2014 Manager+SeniorMgr combined for YoY"}, {"SurveyYear": 2025, "HarmonisedRole": "Manager", "JobSatisfaction": 2.46, "PsychSafety": 2.38, "TeamRelations": 3.0, "WorkLifeBalance": 2.38, "Engagement": 2.77, "ComparisonNote": "Split view \u2014 actual 2025 structure"}, {"SurveyYear": 2025, "HarmonisedRole": "Senior Manager", "JobSatisfaction": 2.62, "PsychSafety": 2.78, "TeamRelations": 2.76, "WorkLifeBalance": 2.67, "Engagement": 2.82, "ComparisonNote": "Split view \u2014 actual 2025 structure"}], "attrition": [{"SurveyYear": 2024, "Department": "Human Resources", "AttritionRate": 19.0, "AvgPsychSafety": 2.68, "AvgJobSatisfaction": 2.6, "HeadCount": 63}, {"SurveyYear": 2024, "Department": "Research & Development", "AttritionRate": 13.8, "AvgPsychSafety": 2.74, "AvgJobSatisfaction": 2.73, "HeadCount": 961}, {"SurveyYear": 2024, "Department": "Sales", "AttritionRate": 20.6, "AvgPsychSafety": 2.68, "AvgJobSatisfaction": 2.75, "HeadCount": 446}, {"SurveyYear": 2025, "Department": "Human Resources", "AttritionRate": 18.3, "AvgPsychSafety": 2.58, "AvgJobSatisfaction": 2.47, "HeadCount": 60}, {"SurveyYear": 2025, "Department": "Research & Development", "AttritionRate": 12.7, "AvgPsychSafety": 2.71, "AvgJobSatisfaction": 2.68, "HeadCount": 1001}, {"SurveyYear": 2025, "Department": "Sales", "AttritionRate": 20.5, "AvgPsychSafety": 2.67, "AvgJobSatisfaction": 2.71, "HeadCount": 482}], "action": [{"Department": "Human Resources", "JobSatisfaction": 2.47, "PsychSafety": 2.58, "TeamRelations": 2.85, "WorkLifeBalance": 2.72, "Engagement": 2.63, "JobSatisfaction_Gap": -0.53, "PsychSafety_Gap": -0.42, "TeamRelations_Gap": -0.15, "WorkLifeBalance_Gap": -0.28, "Engagement_Gap": -0.37, "TotalNegativeGap": -1.75, "ActionPriority": 1}, {"Department": "Research & Development", "JobSatisfaction": 2.68, "PsychSafety": 2.71, "TeamRelations": 2.66, "WorkLifeBalance": 2.7, "Engagement": 2.74, "JobSatisfaction_Gap": -0.32, "PsychSafety_Gap": -0.29, "TeamRelations_Gap": -0.34, "WorkLifeBalance_Gap": -0.3, "Engagement_Gap": -0.26, "TotalNegativeGap": -1.51, "ActionPriority": 2}, {"Department": "Sales", "JobSatisfaction": 2.71, "PsychSafety": 2.67, "TeamRelations": 2.66, "WorkLifeBalance": 2.78, "Engagement": 2.75, "JobSatisfaction_Gap": -0.29, "PsychSafety_Gap": -0.33, "TeamRelations_Gap": -0.34, "WorkLifeBalance_Gap": -0.22, "Engagement_Gap": -0.25, "TotalNegativeGap": -1.43, "ActionPriority": 3}]};
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+const METRICS = ['JobSatisfaction','PsychSafety','TeamRelations','WorkLifeBalance','Engagement'];
+const METRIC_LABELS = {
+  JobSatisfaction: 'Job Satisfaction',
+  PsychSafety:     'Psychological Safety',
+  TeamRelations:   'Team Relations',
+  WorkLifeBalance: 'Work-Life Balance',
+  Engagement:      'Engagement'
+};
+const COLORS = {
+  teal:  '#2a7f7f', teal2: '#3da89c',
+  amber: '#d4813a', amber2:'#f0a455',
+  rose:  '#c45c5c', sage:  '#5a8a72',
+  ink:   '#1a1a2e', muted: '#7a7a8a'
+};
+const DEPT_COLORS = ['#2a7f7f','#d4813a','#7a5a9a'];
+
+// Score → colour gradient (1=red, 2.5=amber, 3=green-ish, 4=teal)
+function scoreColor(v) {
+  if (v >= 3.2) return { bg: '#d0f0e8', fg: '#1a6b55' };
+  if (v >= 2.8) return { bg: '#e8f4e8', fg: '#3a7a3a' };
+  if (v >= 2.5) return { bg: '#fff5e0', fg: '#8a5a00' };
+  return            { bg: '#fde8e8', fg: '#8a2020' };
+}
+
+function delta(a, b) {
+  const d = (b - a).toFixed(2);
+  const cls = d > 0 ? 'up' : d < 0 ? 'down' : 'flat';
+  const arrow = d > 0 ? '▲' : d < 0 ? '▼' : '–';
+  return { d, cls, arrow };
+}
+
+// Bar fill colour based on score vs target
+function barColor(score) {
+  if (score >= 3.0) return COLORS.sage;
+  if (score >= 2.6) return COLORS.amber;
+  return COLORS.rose;
+}
+
+// ═══════════════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════════════
+function showTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════
+// TAB 1 — OVERVIEW
+// ═══════════════════════════════════════════════════════
+function buildOverview() {
+  const s24 = DATA.summary[0], s25 = DATA.summary[1];
+
+  // KPI strip
+  const kpiDefs = [
+    { label:'Head Count 2025', val: s25.HeadCount.toLocaleString(), cmp: s24.HeadCount, higher:'up' },
+    { label:'Job Satisfaction', val: s25.JobSatisfaction.toFixed(2), cmp: s24.JobSatisfaction },
+    { label:'Psych Safety', val: s25.PsychSafety.toFixed(2), cmp: s24.PsychSafety },
+    { label:'Work-Life Balance', val: s25.WorkLifeBalance.toFixed(2), cmp: s24.WorkLifeBalance },
+    { label:'Attrition Rate', val: s25.AttritionRate_pct + '%', cmp: s24.AttritionRate_pct, reverse: true },
+  ];
+  const strip = document.getElementById('kpi-strip');
+  kpiDefs.forEach(k => {
+    const d = delta(k.cmp, parseFloat(k.val));
+    const good = k.reverse ? d.cls === 'down' : d.cls === 'up';
+    const cls = parseFloat(k.val) < 2.6 ? 'alert' : parseFloat(k.val) < 3.0 ? 'warn' : '';
+    strip.innerHTML += `<div class="kpi ${cls}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.val}</div>
+      <div class="kpi-change ${d.cls}">${d.arrow} ${Math.abs(d.d)} vs 2024</div>
+    </div>`;
+  });
+
+  // YoY grouped bar
+  new Chart(document.getElementById('chart-yoy-bar'), {
+    type: 'bar',
+    data: {
+      labels: METRICS.map(m => METRIC_LABELS[m]),
+      datasets: [
+        { label: '2024', data: METRICS.map(m => s24[m]), backgroundColor: 'rgba(42,127,127,0.7)', borderRadius: 4 },
+        { label: '2025', data: METRICS.map(m => s25[m]), backgroundColor: 'rgba(212,129,58,0.7)', borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'top' } },
+      scales: {
+        y: { min: 1, max: 4, grid: { color: '#eee' },
+             ticks: { callback: v => v.toFixed(1) } },
+        x: { grid: { display: false } }
+      },
+      annotation: { annotations: [{ type:'line', yMin:3, yMax:3, borderColor:'rgba(0,0,0,.2)', borderDash:[4,4] }] }
+    }
+  });
+
+  // Radar
+  new Chart(document.getElementById('chart-radar'), {
+    type: 'radar',
+    data: {
+      labels: METRICS.map(m => METRIC_LABELS[m]),
+      datasets: [
+        { label:'2024', data: METRICS.map(m => s24[m]), borderColor: COLORS.teal, backgroundColor: 'rgba(42,127,127,.12)', pointBackgroundColor: COLORS.teal },
+        { label:'2025', data: METRICS.map(m => s25[m]), borderColor: COLORS.amber, backgroundColor: 'rgba(212,129,58,.12)', pointBackgroundColor: COLORS.amber }
+      ]
+    },
+    options: { responsive: true, scales: { r: { min: 1, max: 4, ticks: { display: false } } } }
+  });
+
+  // Attrition bar
+  const depts = ['Human Resources','Research & Development','Sales'];
+  new Chart(document.getElementById('chart-attrition'), {
+    type: 'bar',
+    data: {
+      labels: depts,
+      datasets: [
+        { label:'2024 Attrition %', data: depts.map(d => DATA.attrition.find(r=>r.SurveyYear==2024&&r.Department==d)?.AttritionRate), backgroundColor:'rgba(196,92,92,.7)', borderRadius:4 },
+        { label:'2025 Attrition %', data: depts.map(d => DATA.attrition.find(r=>r.SurveyYear==2025&&r.Department==d)?.AttritionRate), backgroundColor:'rgba(90,138,114,.7)', borderRadius:4 }
+      ]
+    },
+    options: { responsive:true, scales:{ y:{ min:0, max:30, grid:{color:'#eee'} }, x:{grid:{display:false}} } }
+  });
+
+  // Score bars
+  const latest = DATA.summary[1];
+  const container = document.getElementById('score-bars-overview');
+  METRICS.forEach(m => {
+    const v = latest[m];
+    const pct = ((v - 1) / 3) * 100;
+    const targetPct = ((3.0 - 1) / 3) * 100;
+    container.innerHTML += `<div class="score-row">
+      <div class="score-row-label">${METRIC_LABELS[m]}</div>
+      <div class="score-bar-track">
+        <div class="score-bar-fill" style="width:${pct}%;background:${barColor(v)}"></div>
+        <div class="score-bar-target" style="left:${targetPct}%"></div>
+      </div>
+      <div class="score-val" style="color:${barColor(v)}">${v.toFixed(2)}</div>
+    </div>`;
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// TAB 2 — DEPARTMENTS
+// ═══════════════════════════════════════════════════════
+let deptYear = 2024;
+let deptMetric = 'PsychSafety';
+let deptBarChart = null;
+
+function buildDeptMetricPills() {
+  const c = document.getElementById('dept-metric-pills');
+  METRICS.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'metric-pill' + (m === deptMetric ? ' active' : '');
+    btn.textContent = METRIC_LABELS[m];
+    btn.onclick = () => {
+      deptMetric = m;
+      document.querySelectorAll('#dept-metric-pills .metric-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateDeptChart();
+    };
+    c.appendChild(btn);
+  });
+}
+
+function setDeptYear(y, btn) {
+  deptYear = y;
+  document.querySelectorAll('#dept-year-toggle button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateDeptChart();
+}
+
+function updateDeptChart() {
+  const depts = ['Human Resources','Research & Development','Sales'];
+  let labels, datasets;
+
+  if (deptYear === 'both') {
+    labels = depts;
+    datasets = [
+      { label: '2024', data: depts.map(d => DATA.dept.find(r=>r.SurveyYear==2024&&r.Department==d)?.[deptMetric]), backgroundColor:'rgba(42,127,127,.75)', borderRadius:4 },
+      { label: '2025', data: depts.map(d => DATA.dept.find(r=>r.SurveyYear==2025&&r.Department==d)?.[deptMetric]), backgroundColor:'rgba(212,129,58,.75)', borderRadius:4 }
+    ];
+  } else {
+    const rows = DATA.dept.filter(r => r.SurveyYear == deptYear);
+    labels = rows.map(r => r.Department);
+    datasets = [{ label: String(deptYear), data: rows.map(r => r[deptMetric]), backgroundColor: rows.map((_, i) => DEPT_COLORS[i] + 'cc'), borderRadius: 5 }];
+  }
+
+  if (deptBarChart) deptBarChart.destroy();
+  deptBarChart = new Chart(document.getElementById('chart-dept-bar'), {
+    type: 'bar',
+    data: { labels, datasets },
+    options: { responsive:true, scales:{ y:{min:1,max:4,grid:{color:'#eee'}}, x:{grid:{display:false}} }, plugins:{ legend:{position:'top'} } }
+  });
+
+  buildDeptHeatmap();
+}
+
+function buildDeptHeatmap() {
+  const depts = ['Human Resources','Research & Development','Sales'];
+  const yearData = DATA.dept.filter(r => r.SurveyYear == (deptYear === 'both' ? 2025 : deptYear));
+  let html = `<table class="heatmap-table"><tr><th>Department</th>${METRICS.map(m=>`<th>${METRIC_LABELS[m].replace(' ','<br>')}</th>`).join('')}</tr>`;
+  yearData.forEach(row => {
+    html += `<tr><td><strong>${row.Department}</strong></td>`;
+    METRICS.forEach(m => {
+      const v = row[m];
+      const c = scoreColor(v);
+      html += `<td><span class="hm-cell" style="background:${c.bg};color:${c.fg}">${v.toFixed(2)}</span></td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</table>';
+  document.getElementById('dept-heatmap').innerHTML = html;
+}
+
+function buildDeptDeltaChart() {
+  const depts = ['Human Resources','Research & Development','Sales'];
+  const deltas = METRICS.map(m => {
+    return depts.map(d => {
+      const v24 = DATA.dept.find(r=>r.SurveyYear==2024&&r.Department==d)?.[m] || 0;
+      const v25 = DATA.dept.find(r=>r.SurveyYear==2025&&r.Department==d)?.[m] || 0;
+      return +(v25 - v24).toFixed(2);
+    });
+  });
+
+  new Chart(document.getElementById('chart-dept-delta'), {
+    type: 'bar',
+    data: {
+      labels: depts,
+      datasets: METRICS.map((m, i) => ({
+        label: METRIC_LABELS[m],
+        data: deltas[i],
+        backgroundColor: [COLORS.teal, COLORS.teal2, COLORS.amber, COLORS.amber2, COLORS.sage][i] + 'bb',
+        borderRadius: 3
+      }))
+    },
+    options: {
+      responsive:true,
+      plugins:{ legend:{position:'top'} },
+      scales:{ y:{ grid:{color:'#eee'}, ticks:{callback:v=>(v>0?'+':'')+v.toFixed(2)} }, x:{grid:{display:false}} }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// TAB 3 — DEMOGRAPHICS
+// ═══════════════════════════════════════════════════════
+function buildDemographics() {
+  // Gender chart
+  const genderGroups = ['Female','Male'];
+  new Chart(document.getElementById('chart-gender'), {
+    type: 'bar',
+    data: {
+      labels: genderGroups,
+      datasets: [
+        { label:'PsychSafety 2024', data: genderGroups.map(g => DATA.gender.find(r=>r.SurveyYear==2024&&r.Gender==g)?.PsychSafety), backgroundColor:'rgba(42,127,127,.65)', borderRadius:4 },
+        { label:'PsychSafety 2025', data: genderGroups.map(g => DATA.gender.find(r=>r.SurveyYear==2025&&r.Gender==g)?.PsychSafety), backgroundColor:'rgba(42,127,127,.3)', borderRadius:4 },
+        { label:'JobSatisfaction 2024', data: genderGroups.map(g => DATA.gender.find(r=>r.SurveyYear==2024&&r.Gender==g)?.JobSatisfaction), backgroundColor:'rgba(212,129,58,.65)', borderRadius:4 },
+        { label:'JobSatisfaction 2025', data: genderGroups.map(g => DATA.gender.find(r=>r.SurveyYear==2025&&r.Gender==g)?.JobSatisfaction), backgroundColor:'rgba(212,129,58,.3)', borderRadius:4 },
+      ]
+    },
+    options: { responsive:true, scales:{ y:{min:1,max:4,grid:{color:'#eee'}}, x:{grid:{display:false}} } }
+  });
+
+  // Age band chart
+  const ageBands = ['18-25','26-35','36-45','46-60'];
+  new Chart(document.getElementById('chart-age'), {
+    type: 'line',
+    data: {
+      labels: ageBands,
+      datasets: [
+        { label:'PsychSafety 2024', data: ageBands.map(a=>DATA.age.find(r=>r.SurveyYear==2024&&r.AgeBand==a)?.PsychSafety), borderColor:COLORS.teal, backgroundColor:'rgba(42,127,127,.1)', fill:true, tension:.4, pointRadius:5 },
+        { label:'PsychSafety 2025', data: ageBands.map(a=>DATA.age.find(r=>r.SurveyYear==2025&&r.AgeBand==a)?.PsychSafety), borderColor:COLORS.amber, backgroundColor:'rgba(212,129,58,.1)', fill:true, tension:.4, pointRadius:5 }
+      ]
+    },
+    options: { responsive:true, scales:{ y:{min:1,max:4,grid:{color:'#eee'}}, x:{grid:{display:false}} } }
+  });
+
+  // Education chart — 2025 only, all metrics
+  const eduFields = [...new Set(DATA.edu.filter(r=>r.SurveyYear==2025).map(r=>r.EducationField))];
+  new Chart(document.getElementById('chart-edu'), {
+    type: 'bar',
+    data: {
+      labels: eduFields,
+      datasets: METRICS.map((m,i) => ({
+        label: METRIC_LABELS[m],
+        data: eduFields.map(e => DATA.edu.find(r=>r.SurveyYear==2025&&r.EducationField==e)?.[m]),
+        backgroundColor: [COLORS.teal, COLORS.teal2, COLORS.amber, COLORS.amber2, COLORS.sage][i] + 'bb',
+        borderRadius: 3
+      }))
+    },
+    options: { responsive:true, plugins:{legend:{position:'top'}}, scales:{ y:{min:1,max:4,grid:{color:'#eee'}}, x:{grid:{display:false}} } }
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// TAB 4 — LEADERSHIP
+// ═══════════════════════════════════════════════════════
+function buildLeadership() {
+  // Table
+  const groups = ['All Staff','Leadership','Non-Leadership'];
+  let html = `<thead><tr><th>Group</th><th>Year</th><th>N</th>`;
+  METRICS.forEach(m => { html += `<th>${METRIC_LABELS[m].replace(' ','<br>')}</th>`; });
+  html += `<th>PsychSafety Δ</th></tr></thead><tbody>`;
+
+  groups.forEach(g => {
+    const r24 = DATA.leadership.find(r=>r.SurveyYear==2024&&r.Group==g);
+    const r25 = DATA.leadership.find(r=>r.SurveyYear==2025&&r.Group==g);
+    const d = delta(r24.PsychSafety, r25.PsychSafety);
+    const badgeClass = g==='Leadership'?'leadership':g==='All Staff'?'all':'staff';
+
+    [r24, r25].forEach(r => {
+      html += `<tr><td><span class="tier-badge ${badgeClass}">${g}</span></td><td>${r.SurveyYear}</td><td>${r.N.toLocaleString()}</td>`;
+      METRICS.forEach(m => {
+        const c = scoreColor(r[m]);
+        html += `<td><span class="hm-cell" style="background:${c.bg};color:${c.fg};font-size:.75rem">${r[m].toFixed(2)}</span></td>`;
+      });
+      if (r.SurveyYear == 2024) {
+        html += `<td rowspan="2" style="vertical-align:middle"><span class="delta-pill ${d.cls}">${d.arrow} ${Math.abs(d.d)}</span></td>`;
+      }
+      html += '</tr>';
+    });
+  });
+  html += '</tbody>';
+  document.getElementById('leadership-table').innerHTML = html;
+
+  // Leadership bar chart
+  new Chart(document.getElementById('chart-leadership'), {
+    type: 'bar',
+    data: {
+      labels: groups,
+      datasets: [
+        { label:'PsychSafety 2024', data: groups.map(g=>DATA.leadership.find(r=>r.SurveyYear==2024&&r.Group==g)?.PsychSafety), backgroundColor:'rgba(42,127,127,.7)', borderRadius:4 },
+        { label:'PsychSafety 2025', data: groups.map(g=>DATA.leadership.find(r=>r.SurveyYear==2025&&r.Group==g)?.PsychSafety), backgroundColor:'rgba(42,127,127,.3)', borderRadius:4 },
+        { label:'JobSatisfaction 2024', data: groups.map(g=>DATA.leadership.find(r=>r.SurveyYear==2024&&r.Group==g)?.JobSatisfaction), backgroundColor:'rgba(212,129,58,.7)', borderRadius:4 },
+        { label:'JobSatisfaction 2025', data: groups.map(g=>DATA.leadership.find(r=>r.SurveyYear==2025&&r.Group==g)?.JobSatisfaction), backgroundColor:'rgba(212,129,58,.3)', borderRadius:4 },
+      ]
+    },
+    options:{ responsive:true, scales:{y:{min:1,max:4,grid:{color:'#eee'}},x:{grid:{display:false}}}, plugins:{legend:{position:'top'}} }
+  });
+
+  // Role-split chart — the GGH core methodology
+  const harmonised2024 = DATA.yoy.filter(r=>r.SurveyYear==2024&&r.ComparisonNote.includes('Harmonised'));
+  const harmonised2025 = DATA.yoy.filter(r=>r.SurveyYear==2025&&r.ComparisonNote.includes('Harmonised'));
+  const mgr24 = harmonised2024.find(r=>r.HarmonisedRole==='Manager (Combined)');
+  const mgr25 = harmonised2025.find(r=>r.HarmonisedRole==='Manager (Combined)');
+  const split25 = DATA.yoy.filter(r=>r.SurveyYear==2025&&r.ComparisonNote.includes('Split'));
+  const mgr25split = split25.find(r=>r.HarmonisedRole==='Manager');
+  const snr25split = split25.find(r=>r.HarmonisedRole==='Senior Manager');
+
+  new Chart(document.getElementById('chart-role-split'), {
+    type: 'bar',
+    data: {
+      labels: ['Manager 2024\n(Combined)', 'Manager (Combined)\n2025 Harmonised', 'Manager\n2025 Split', 'Senior Manager\n2025 Split'],
+      datasets: [{
+        label: 'Psychological Safety',
+        data: [mgr24?.PsychSafety, mgr25?.PsychSafety, mgr25split?.PsychSafety, snr25split?.PsychSafety],
+        backgroundColor: [COLORS.teal+'cc', COLORS.teal2+'cc', COLORS.amber+'cc', COLORS.amber2+'cc'],
+        borderRadius: 5
+      }]
+    },
+    options: {
+      responsive:true,
+      plugins:{ legend:{display:false}, tooltip:{callbacks:{label:ctx=>`PsychSafety: ${ctx.raw?.toFixed(2)}`}} },
+      scales:{ y:{min:1,max:4,grid:{color:'#eee'}}, x:{grid:{display:false}} }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// TAB 5 — ACTION PLANNING
+// ═══════════════════════════════════════════════════════
+function buildAction() {
+  const priorityClasses = ['p1','p2','p3'];
+  const priorityLabels = ['Priority 1 — Highest Need','Priority 2 — Moderate Need','Priority 3 — Monitoring'];
+  const container = document.getElementById('action-items');
+
+  DATA.action.forEach((dept, i) => {
+    const gaps = [
+      { label:'Job Satisfaction', key:'JobSatisfaction_Gap', val: dept.JobSatisfaction_Gap },
+      { label:'Psych Safety',     key:'PsychSafety_Gap',     val: dept.PsychSafety_Gap },
+      { label:'Team Relations',   key:'TeamRelations_Gap',   val: dept.TeamRelations_Gap },
+      { label:'Work-Life Balance',key:'WorkLifeBalance_Gap', val: dept.WorkLifeBalance_Gap },
+      { label:'Engagement',       key:'Engagement_Gap',      val: dept.Engagement_Gap },
+    ];
+
+    const gapBarsHTML = gaps.map(g => {
+      const maxGap = 1.0;
+      const absPct = Math.min(Math.abs(g.val) / maxGap * 50, 50);
+      const isNeg = g.val < 0;
+      return `<div class="gap-row">
+        <div>${g.label}</div>
+        <div class="gap-track">
+          <div class="gap-midline"></div>
+          ${isNeg ? `<div class="gap-fill-neg" style="width:${absPct}%"></div>` : `<div class="gap-fill-pos" style="width:${absPct}%"></div>`}
+        </div>
+        <div class="gap-val ${isNeg?'neg':'pos'}">${g.val > 0 ? '+' : ''}${g.val.toFixed(2)}</div>
+      </div>`;
+    }).join('');
+
+    container.innerHTML += `<div class="action-item ${priorityClasses[i]}">
+      <div class="action-header">
+        <div class="action-dept">${dept.Department}</div>
+        <div class="action-priority">${priorityLabels[i]}</div>
+      </div>
+      <div style="font-size:.75rem;color:#7a7a8a;margin-bottom:12px">
+        Total gap from target: <strong style="color:var(--rose)">${dept.TotalNegativeGap.toFixed(2)}</strong> &nbsp;|&nbsp;
+        Biggest deficit: <strong>${gaps.sort((a,b)=>a.val-b.val)[0].label}</strong>
+      </div>
+      <div class="gap-bars">${gapBarsHTML}</div>
+    </div>`;
+  });
+
+  // Gap chart
+  const depts = DATA.action.map(d=>d.Department);
+  const gapMetrics = ['JobSatisfaction_Gap','PsychSafety_Gap','TeamRelations_Gap','WorkLifeBalance_Gap','Engagement_Gap'];
+  new Chart(document.getElementById('chart-action-gap'), {
+    type: 'bar',
+    data: {
+      labels: depts,
+      datasets: gapMetrics.map((g,i) => ({
+        label: METRIC_LABELS[g.replace('_Gap','')],
+        data: DATA.action.map(d => d[g]),
+        backgroundColor: [COLORS.rose, COLORS.amber, COLORS.teal, COLORS.sage, '#7a5a9a'][i] + 'bb',
+        borderRadius: 3
+      }))
+    },
+    options: {
+      responsive:true,
+      plugins:{ legend:{position:'top'} },
+      scales:{
+        y:{ grid:{color:'#eee'}, ticks:{callback:v=>(v>0?'+':'')+v.toFixed(2)} },
+        x:{ grid:{display:false} }
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+buildOverview();
+buildDeptMetricPills();
+updateDeptChart();
+buildDeptDeltaChart();
+buildDemographics();
+buildLeadership();
+buildAction();
+</script>
+</body>
+</html>
