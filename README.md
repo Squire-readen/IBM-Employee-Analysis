@@ -3,7 +3,9 @@
 This repository contains a small analytics pipeline and dashboard built from the IBM HR Employee Attrition sample dataset (year 1) with a simulated second year. The project cleans the data, simulates year‑2 changes, runs analyses, and produces outputs used by a static dashboard.
 
 **Repository Structure**
-- [dashboard.html](dashboard.html) — static dashboard built from analysis outputs
+- [dashboard.html](dashboard.html) — static dashboard built from analysis outputs 
+- Click on this webpage to view the visualization dashboard (https://squire-readen.github.io/IBM-Employee-Analysis/dashboard.html)
+
 - [requirements.txt](requirements.txt) — Python dependencies
 - data/ — source and generated datasets
 	- [data/year1_clean.csv](data/year1_clean.csv)
