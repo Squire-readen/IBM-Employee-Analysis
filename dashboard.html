@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GGH Workforce Experience Dashboard</title>
+<title>Workforce Experience Dashboard</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
@@ -399,7 +399,7 @@
 <header>
   <div>
     <h1>Workforce Experience<br><span>Survey Dashboard</span></h1>
-    <p>IBM HR Analytics · Proof-of-Concept · GGH Readiness Project</p>
+    <p>IBM HR Analytics · Proof-of-Concept</p>
   </div>
   <div class="header-meta">
     <strong>2024 → 2025</strong><br>
@@ -495,7 +495,7 @@
 
   <div class="method-box">
     <strong>Protected Grounds Analysis:</strong> The following breakdowns represent the demographic
-    analysis GGH requires for EDI reporting. Scores are averaged by demographic category per survey
+    analysis IBM requires for EDI reporting. Scores are averaged by demographic category per survey
     year. Differences across groups should be reviewed with a qualified EDI specialist before drawing
     conclusions, as group sizes vary significantly.
   </div>
@@ -535,7 +535,7 @@
     <em>"Manager (Combined)"</em> in the harmonised view below.
     The split view shows each tier individually and should <strong>not</strong>
     be compared directly to the 2024 "Manager" figure.
-    This mirrors GGH's Director/Manager structural change for 2026.
+
   </div>
 
   <div class="card-grid cols2">
@@ -583,7 +583,7 @@
   <div class="footnote">
     <strong>Data note:</strong> This dashboard was produced using the IBM HR Analytics Employee Attrition dataset
     (Year 1 / 2024) and a simulated Year 2 / 2025 dataset that introduces a Manager → Manager + Senior Manager
-    role split, mirroring GGH's planned 2026 structural change.
+    role split.
     All scores are on a 1–4 scale. Target = 3.0 (75%).
     Attrition data represents employees who left before the survey closed.
     Analysis produced with Python (pandas) · Visualisation: Chart.js.
@@ -942,7 +942,7 @@ function buildLeadership() {
     options:{ responsive:true, scales:{y:{min:1,max:4,grid:{color:'#eee'}},x:{grid:{display:false}}}, plugins:{legend:{position:'top'}} }
   });
 
-  // Role-split chart — the GGH core methodology
+  // Role-split chart
   const harmonised2024 = DATA.yoy.filter(r=>r.SurveyYear==2024&&r.ComparisonNote.includes('Harmonised'));
   const harmonised2025 = DATA.yoy.filter(r=>r.SurveyYear==2025&&r.ComparisonNote.includes('Harmonised'));
   const mgr24 = harmonised2024.find(r=>r.HarmonisedRole==='Manager (Combined)');
