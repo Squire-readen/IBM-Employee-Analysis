@@ -16,7 +16,7 @@ print(f" Dropped {len(cols_to_drop)} constant columns → {df.shape[1]} columns 
 
 # rename columns for clarity
 df = df.rename(columns={
-    "EnvironmentSatisfaction": "PsychSafety",   # This is our proxy for psychological safety — the key GGH metric
+    "EnvironmentSatisfaction": "PsychSafety",
     "RelationshipSatisfaction": "TeamRelations",
     "JobInvolvement": "Engagement",
 })
